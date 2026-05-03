@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridBoard — Custom Grid Table Designer</title>
+  <meta name="description" content="Design beautiful grid tables with custom colors, alternating column patterns, and export to SVG, PNG, or JPG." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <rect x="1" y="1" width="8" height="8" rx="2" fill="url(#g1)"/>
+          <rect x="13" y="1" width="8" height="8" rx="2" fill="url(#g2)"/>
+          <rect x="1" y="13" width="8" height="8" rx="2" fill="url(#g2)"/>
+          <rect x="13" y="13" width="8" height="8" rx="2" fill="url(#g1)"/>
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#818cf8"/>
+              <stop offset="1" stop-color="#6366f1"/>
+            </linearGradient>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#a78bfa"/>
+              <stop offset="1" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="logo-text">GridBoard</span>
+    </div>
+    <div class="header-badge">Grid Table Designer</div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="main-layout">
+
+    <!-- Left Panel: Controls -->
+    <aside class="control-panel" id="controlPanel">
+      <div class="panel-scroll">
+
+        <!-- Grid Size Section -->
+        <section class="panel-section">
+          <div class="section-header">
+            <div class="section-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM10 10h4v4h-4z" fill="currentColor" opacity="0.9"/>
+              </svg>
+            </div>
+            <h2 class="section-title">Grid Size</h2>
+          </div>
+          <div class="input-row">
+            <div class="input-group">
+              <label class="input-label">Columns</label>
+              <div class="number-input-wrap">
+                <button class="num-btn" onclick="changeValue('cols', -1)">−</button>
+                <input type="number" id="cols" value="8" min="1" max="30" class="num-input" />
+                <button class="num-btn" onclick="changeValue('cols', 1)">+</button>
+              </div>
+            </div>
+            <div class="input-group">
+              <label class="input-label">Rows</label>
+              <div class="number-input-wrap">
+                <button class="num-btn" onclick="changeValue('rows', -1)">−</button>
+                <input type="number" id="rows" value="6" min="1" max="30" class="num-input" />
+                <button class="num-btn" onclick="changeValue('rows', 1)">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="input-group mt-12">
+            <label class="input-label">Cell Size (px)</label>
+            <div class="slider-wrap">
+              <input type="range" id="cellSize" min="20" max="120" value="60" class="slider" oninput="syncSlider('cellSize','cellSizeVal')" />
+              <span class="slider-val" id="cellSizeVal">60px</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Grid Lines Section -->
+        <section class="panel-section">
+          <div class="section-header">
+            <div class="section-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <line x1="8" y1="1" x2="8" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <line x1="1" y1="8" x2="15" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="1" y="1" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <h2 class="section-title">Grid Lines</h2>
+          </div>
+          <div class="color-row">
+            <div class="color-group">
+              <label class="input-label">Line Color</label>
+              <div class="color-picker-wrap">
+                <input type="color" id="gridColor" value="#6366f1" class="color-input" />
+                <span class="color-preview" id="gridColorPreview" style="background:#6366f1"></span>
+                <input type="text" id="gridColorHex" value="#6366f1" class="hex-input" maxlength="7" />
+              </div>
+            </div>
+            <div class="color-group">
+              <label class="input-label">Opacity</label>
+              <div class="slider-wrap">
+                <input type="range" id="gridOpacity" min="0" max="100" value="100" class="slider" oninput="syncSlider('gridOpacity','gridOpacityVal')" />
+                <span class="slider-val" id="gridOpacityVal">100%</span>
+              </div>
+            </div>
+          </div>
+          <div class="input-group mt-12">
+            <label class="input-label">Line Thickness (px)</label>
+            <div class="slider-wrap">
+              <input type="range" id="gridThickness" min="1" max="10" value="1" class="slider" oninput="syncSlider('gridThickness','gridThicknessVal')" />
+              <span class="slider-val" id="gridThicknessVal">1px</span>
+            </div>
+          </div>
+          <div class="input-group mt-12">
+            <label class="input-label">Line Style</label>
+            <div class="btn-group">
+              <button class="style-btn active" data-style="solid" onclick="setLineStyle(this, 'solid')">Solid</button>
+              <button class="style-btn" data-style="dashed" onclick="setLineStyle(this, 'dashed')">Dashed</button>
+              <button class="style-btn" data-style="dotted" onclick="setLineStyle(this, 'dotted')">Dotted</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Column Colors Section -->
+        <section class="panel-section">
+          <div class="section-header">
+            <div class="section-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="1" y="1" width="6" height="14" rx="1.5" fill="currentColor" opacity="0.9"/>
+                <rect x="9" y="1" width="6" height="14" rx="1.5" fill="currentColor" opacity="0.4"/>
+              </svg>
+            </div>
+            <h2 class="section-title">Cell Pattern (Checkerboard)</h2>
+          </div>
+
+          <div class="pattern-card odd">
+            <div class="pattern-label">
+              <div class="pattern-dot odd-dot"></div>
+              <span>Cell A <em>(↖ top-left pattern)</em></span>
+            </div>
+            <div class="color-picker-wrap">
+              <input type="color" id="oddColor" value="#1e1b4b" class="color-input" />
+              <span class="color-preview" id="oddColorPreview" style="background:#1e1b4b"></span>
+              <input type="text" id="oddColorHex" value="#1e1b4b" class="hex-input" maxlength="7" />
+            </div>
+            <div class="slider-wrap mt-8">
+              <label class="input-label">Opacity</label>
+              <input type="range" id="oddOpacity" min="0" max="100" value="100" class="slider" oninput="syncSlider('oddOpacity','oddOpacityVal')" />
+              <span class="slider-val" id="oddOpacityVal">100%</span>
+            </div>
+          </div>
+
+          <div class="pattern-card even">
+            <div class="pattern-label">
+              <div class="pattern-dot even-dot"></div>
+              <span>Cell B <em>(↗ alternating pattern)</em></span>
+            </div>
+            <div class="color-picker-wrap">
+              <input type="color" id="evenColor" value="#312e81" class="color-input" />
+              <span class="color-preview" id="evenColorPreview" style="background:#312e81"></span>
+              <input type="text" id="evenColorHex" value="#312e81" class="hex-input" maxlength="7" />
+            </div>
+            <div class="slider-wrap mt-8">
+              <label class="input-label">Opacity</label>
+              <input type="range" id="evenOpacity" min="0" max="100" value="100" class="slider" oninput="syncSlider('evenOpacity','evenOpacityVal')" />
+              <span class="slider-val" id="evenOpacityVal">100%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Background Section -->
+        <section class="panel-section">
+          <div class="section-header">
+            <div class="section-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="1" y="1" width="14" height="14" rx="3" fill="currentColor" opacity="0.3"/>
+                <rect x="4" y="4" width="8" height="8" rx="2" fill="currentColor" opacity="0.8"/>
+              </svg>
+            </div>
+            <h2 class="section-title">Background</h2>
+          </div>
+          <div class="color-picker-wrap">
+            <input type="color" id="bgColor" value="#0f0e17" class="color-input" />
+            <span class="color-preview" id="bgColorPreview" style="background:#0f0e17"></span>
+            <input type="text" id="bgColorHex" value="#0f0e17" class="hex-input" maxlength="7" />
+          </div>
+          <div class="toggle-row mt-12">
+            <label class="toggle-label">Transparent background</label>
+            <label class="toggle">
+              <input type="checkbox" id="transparentBg" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Presets Section -->
+        <section class="panel-section">
+          <div class="section-header">
+            <div class="section-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 1l1.8 3.6 4 .6-2.9 2.8.7 4L8 10l-3.6 2 .7-4L2.2 5.2l4-.6z" fill="currentColor" opacity="0.9"/>
+              </svg>
+            </div>
+            <h2 class="section-title">Presets</h2>
+          </div>
+          <div class="preset-grid">
+            <button class="preset-btn" onclick="applyPreset('cosmic')" title="Cosmic">
+              <div class="preset-swatch" style="background:linear-gradient(135deg,#1e1b4b,#312e81)"></div>
+              <span>Cosmic</span>
+            </button>
+            <button class="preset-btn" onclick="applyPreset('forest')" title="Forest">
+              <div class="preset-swatch" style="background:linear-gradient(135deg,#14532d,#166534)"></div>
+              <span>Forest</span>
+            </button>
+            <button class="preset-btn" onclick="applyPreset('ember')" title="Ember">
+              <div class="preset-swatch" style="background:linear-gradient(135deg,#7c2d12,#991b1b)"></div>
+              <span>Ember</span>
+            </button>
+            <button class="preset-btn" onclick="applyPreset('ocean')" title="Ocean">
+              <div class="preset-swatch" style="background:linear-gradient(135deg,#0c4a6e,#075985)"></div>
+              <span>Ocean</span>
+            </button>
+            <button class="preset-btn" onclick="applyPreset('midnight')" title="Midnight">
+              <div class="preset-swatch" style="background:linear-gradient(135deg,#0f172a,#1e293b)"></div>
+              <span>Midnight</span>
+            </button>
+            <button class="preset-btn" onclick="applyPreset('aurora')" title="Aurora">
+              <div class="preset-swatch" style="background:linear-gradient(135deg,#134e4a,#0d9488)"></div>
+              <span>Aurora</span>
+            </button>
+            <button class="preset-btn" onclick="applyPreset('sakura')" title="Sakura">
+              <div class="preset-swatch" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8)"></div>
+              <span>Sakura</span>
+            </button>
+            <button class="preset-btn" onclick="applyPreset('slate')" title="Slate">
+              <div class="preset-swatch" style="background:linear-gradient(135deg,#f8fafc,#e2e8f0)"></div>
+              <span>Slate</span>
+            </button>
+          </div>
+        </section>
+
+      </div><!-- end panel-scroll -->
+    </aside>
+
+    <!-- Right Panel: Preview + Export -->
+    <div class="right-panel">
+
+      <!-- Preview Area -->
+      <div class="preview-area" id="previewArea">
+        <div class="preview-header">
+          <h3 class="preview-title">Live Preview</h3>
+          <div class="preview-info" id="previewInfo">8 × 6 · 60px</div>
+        </div>
+        <div class="preview-viewport" id="previewViewport">
+          <div class="preview-canvas-wrap" id="previewCanvasWrap">
+            <canvas id="previewCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Section -->
+      <div class="export-section" id="exportSection">
+        <div class="export-header">
+          <div class="export-icon">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M9 1v10M5 7l4 4 4-4M2 13v2a2 2 0 002 2h10a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="export-title">Export</h3>
+        </div>
+
+        <div class="export-formats">
+          <button class="export-btn primary" id="btnSvg" onclick="downloadGrid('svg')">
+            <div class="export-btn-icon svg-icon">SVG</div>
+            <div class="export-btn-info">
+              <span class="export-fmt-name">SVG</span>
+              <span class="export-fmt-desc">Vector · Lossless · Default</span>
+            </div>
+            <div class="export-default-badge">Default</div>
+            <svg class="export-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 2v8M4 6l4 4 4-4M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="export-btn" id="btnPng" onclick="downloadGrid('png')">
+            <div class="export-btn-icon png-icon">PNG</div>
+            <div class="export-btn-info">
+              <span class="export-fmt-name">PNG</span>
+              <span class="export-fmt-desc">Raster · Transparent</span>
+            </div>
+            <svg class="export-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 2v8M4 6l4 4 4-4M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="export-btn" id="btnJpg" onclick="downloadGrid('jpg')">
+            <div class="export-btn-icon jpg-icon">JPG</div>
+            <div class="export-btn-info">
+              <span class="export-fmt-name">JPG</span>
+              <span class="export-fmt-desc">Raster · Compressed</span>
+            </div>
+            <svg class="export-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 2v8M4 6l4 4 4-4M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="export-scale">
+          <label class="input-label">Export Scale</label>
+          <div class="btn-group">
+            <button class="style-btn active" data-scale="1" onclick="setScale(this,1)">1×</button>
+            <button class="style-btn" data-scale="2" onclick="setScale(this,2)">2×</button>
+            <button class="style-btn" data-scale="3" onclick="setScale(this,3)">3×</button>
+            <button class="style-btn" data-scale="4" onclick="setScale(this,4)">4×</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M3 8l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span id="toastMsg">Downloaded!</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
